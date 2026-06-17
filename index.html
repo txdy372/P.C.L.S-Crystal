@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>P.C.L.S. — Protecția Consumatorului Los Santos</title>
+<style>
+:root{
+  --bg:#060d1a;--surface:#0d1b2e;--card:#0f2035;--border:#1a3050;--border2:#243f60;
+  --text:#e2e8f0;--muted:#64748b;--subtle:#94a3b8;
+  --blue:#3b82f6;--green:#22c55e;--amber:#f59e0b;--purple:#a855f7;--red:#ef4444;--cyan:#06b6d4;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+button,input,select,textarea{font-family:inherit;cursor:pointer;}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}
+.login-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:44px 40px;width:100%;max-width:400px;box-shadow:0 40px 80px rgba(0,0,0,.7);text-align:center;}
+.login-badge{width:70px;height:70px;border-radius:18px;margin:0 auto 20px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:34px;}
+.login-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:2px;}
+.login-org{font-size:13px;color:var(--blue);font-weight:700;margin-bottom:18px;letter-spacing:.02em;}
+.login-section-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:8px;text-align:left;}
+.login-input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;margin-bottom:10px;outline:none;}
+.login-input:focus{border-color:var(--blue);}
+.login-btn{width:100%;border:none;border-radius:10px;padding:12px;color:#fff;font-size:14px;font-weight:700;transition:opacity .15s;margin-bottom:6px;}
+.login-btn:hover{opacity:.88;}
+.btn-inspector{background:linear-gradient(135deg,#1d4ed8,#7c3aed);}
+.btn-patron{background:linear-gradient(135deg,#065f46,#047857);}
+.btn-public{background:transparent;border:1px solid var(--border2) !important;color:var(--subtle);font-size:13px;}
+.login-divider{margin:14px 0;color:var(--border2);font-size:11px;display:flex;align-items:center;gap:8px;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.login-err{color:var(--red);font-size:12px;margin-top:6px;min-height:16px;text-align:left;}
+
+/* ── PATRON DASHBOARD ── */
+#patron-screen{display:none;min-height:100vh;}
+.patron-header{background:linear-gradient(135deg,#052e16,#065f46);border-bottom:1px solid #047857;padding:20px 28px;}
+.patron-header-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;}
+.patron-logo{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#065f46,#059669);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.patron-title{font-size:17px;font-weight:800;color:#d1fae5;}
+.patron-sub{font-size:11px;color:#6ee7b7;margin-top:1px;}
+.patron-logout{margin-left:auto;background:#fee2e211;border:1px solid #fca5a544;border-radius:8px;padding:6px 13px;color:var(--red);font-size:12px;font-weight:700;}
+.patron-main{max-width:860px;margin:0 auto;padding:28px;}
+.firma-hero{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:28px;margin-bottom:20px;}
+.firma-hero-name{font-size:24px;font-weight:800;color:#f8fafc;margin-bottom:6px;}
+.firma-hero-meta{color:var(--subtle);font-size:13px;margin-bottom:18px;}
+.firma-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;}
+.info-tile{background:var(--surface);border-radius:10px;padding:14px 16px;border:1px solid var(--border);}
+.info-tile-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:700;}
+.info-tile-val{font-size:16px;font-weight:700;color:var(--text);}
+.info-tile-val.money{color:var(--amber);}
+.info-tile-val.ok{color:var(--green);}
+.patron-section-title{font-size:14px;font-weight:700;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;margin:24px 0 12px;}
+.ctrl-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:8px;}
+.ctrl-card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.ctrl-card-data{font-size:12px;color:var(--muted);}
+.ctrl-card-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px;border-top:1px solid var(--border);}
+.ctrl-dl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+.ctrl-dv{font-size:13px;color:#cbd5e1;}
+.no-ctrl{text-align:center;padding:32px;color:var(--muted);font-size:14px;}
+
+/* ── MAIN APP ── */
+.header{background:linear-gradient(180deg,#0c1e3a,#0d1b2e);border-bottom:1px solid var(--border2);position:sticky;top:0;z-index:100;}
+.header-inner{max-width:1280px;margin:0 auto;padding:0 28px;}
+.header-top{display:flex;align-items:center;gap:14px;padding:16px 0 14px;}
+.header-logo{width:46px;height:46px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:21px;}
+.header-name{font-size:18px;font-weight:800;letter-spacing:-.02em;color:#f8fafc;line-height:1.2;}
+.header-org{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-top:2px;}
+.header-spacer{flex:1;}
+.readonly-badge{background:#fef3c722;border:1px solid #fcd34d55;border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--amber);}
+.logout-btn{background:#fee2e211;border:1px solid #fca5a544;border-radius:8px;padding:7px 14px;color:var(--red);font-size:12px;font-weight:700;}
+.logout-btn:hover{background:#fee2e222;}
+.tabs{display:flex;gap:2px;}
+.tab-btn{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 18px;color:var(--muted);font-size:14px;font-weight:500;border-radius:6px 6px 0 0;transition:all .15s;}
+.tab-btn.af{color:var(--blue);border-bottom-color:var(--blue);background:#3b82f611;}
+.tab-btn.ac{color:var(--green);border-bottom-color:var(--green);background:#22c55e11;}
+.tab-btn.ai{color:var(--purple);border-bottom-color:var(--purple);background:#a855f711;}
+.tab-btn.as{color:var(--amber);border-bottom-color:var(--amber);background:#f59e0b11;}
+.main{max-width:1280px;margin:0 auto;padding:28px;}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.toolbar-title{font-size:18px;font-weight:700;color:#f8fafc;}
+.toolbar-spacer{flex:1;}
+.search-inp{background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:8px 14px;color:var(--text);font-size:14px;outline:none;width:220px;}
+.search-inp:focus{border-color:var(--blue);}
+.add-btn{border:none;border-radius:9px;padding:9px 18px;color:#fff;font-size:14px;font-weight:700;}
+.add-btn-f{background:var(--blue);}
+.add-btn-c{background:var(--green);}
+.add-btn-i{background:var(--purple);}
+.card-list{display:flex;flex-direction:column;gap:8px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;}
+.card:hover{border-color:var(--border2);}
+.card-row{display:flex;align-items:center;gap:10px;padding:14px 18px;flex-wrap:wrap;}
+.card-num{color:var(--border2);font-size:12px;min-width:28px;font-weight:700;}
+.card-name{font-weight:700;color:var(--text);font-size:15px;flex:1;min-width:120px;}
+.card-meta{color:var(--subtle);font-size:13px;}
+.card-money{color:var(--amber);font-weight:700;font-size:14px;}
+.card-expand{color:var(--border2);font-size:16px;margin-left:auto;flex-shrink:0;}
+.card-detail{border-top:1px solid var(--border);padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+.detail-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.detail-val{color:#cbd5e1;font-size:14px;}
+.full-col{grid-column:1/-1;}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid transparent;}
+.b-activa{background:#d1fae522;color:#6ee7b7;border-color:#065f4644;}
+.b-avertizata{background:#fef3c722;color:#fcd34d;border-color:#92400e44;}
+.b-suspendata{background:#fee2e222;color:#fca5a5;border-color:#99121244;}
+.b-inactiva{background:#1e293b;color:#64748b;border-color:#33415555;}
+.b-indesf{background:#fef3c722;color:#fcd34d;border-color:#92400e44;}
+.b-finalizat{background:#d1fae522;color:#6ee7b7;border-color:#065f4644;}
+.b-suspctr{background:#fee2e222;color:#fca5a5;border-color:#99121244;}
+.b-rutinar{background:#dbeafe22;color:#93c5fd;border-color:#1e40af44;}
+.b-inopinat{background:#fce7f322;color:#f9a8d4;border-color:#9d174d44;}
+.b-recontrol{background:#ede9fe22;color:#c4b5fd;border-color:#5b21b644;}
+.b-gstagiar{background:#1e293b;color:#64748b;border-color:#33415555;}
+.b-ginspector{background:#d1fae522;color:#6ee7b7;border-color:#065f4644;}
+.b-gprincipal{background:#dbeafe22;color:#93c5fd;border-color:#1e40af44;}
+.b-gsef{background:#fef3c722;color:#fcd34d;border-color:#92400e44;}
+.b-gdirector{background:#fef9c322;color:#fde047;border-color:#71391244;}
+.b-activ{background:#d1fae522;color:#6ee7b7;border-color:#065f4644;}
+.b-inactiv2{background:#fef3c722;color:#fcd34d;border-color:#92400e44;}
+.b-concediat{background:#fee2e222;color:#fca5a5;border-color:#99121244;}
+.row-actions{display:flex;gap:6px;margin-left:auto;flex-shrink:0;}
+.act-btn{border-radius:7px;padding:5px 11px;font-size:12px;font-weight:700;border:1px solid;transition:opacity .15s;}
+.act-btn:hover{opacity:.8;}
+.act-edit-f{background:#3b82f611;border-color:#3b82f644;color:var(--blue);}
+.act-edit-c{background:#22c55e11;border-color:#22c55e44;color:var(--green);}
+.act-edit-i{background:#a855f711;border-color:#a855f744;color:var(--purple);}
+.act-del{background:#ef444411;border-color:#ef444444;color:var(--red);}
+.copy-btn{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:4px 9px;font-size:11px;color:var(--muted);transition:all .15s;}
+.copy-btn:hover{border-color:var(--purple);color:#c4b5fd;}
+.copy-btn.copied{background:#22c55e22;border-color:#22c55e;color:var(--green);}
+.discord-report-btn{background:#7c3aed22;border:1px solid #7c3aed55;border-radius:8px;padding:8px 16px;color:#c4b5fd;font-size:13px;font-weight:700;margin-top:4px;transition:all .15s;}
+.discord-report-btn:hover{background:#7c3aed33;}
+.discord-report-btn.copied{background:#22c55e22;border-color:#22c55e;color:var(--green);}
+.empty{text-align:center;padding:60px 20px;color:var(--border2);}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:32px;}
+.stat-card{background:var(--card);border-radius:14px;padding:20px 22px;border:1px solid var(--border);}
+.stat-icon{font-size:26px;margin-bottom:8px;}
+.stat-val{font-size:28px;font-weight:800;}
+.stat-lbl{color:var(--muted);font-size:13px;margin-top:3px;}
+.dist-grid{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
+.dist-card{border-radius:10px;padding:14px 20px;min-width:110px;text-align:center;border:1px solid;flex:1;}
+.dist-val{font-size:24px;font-weight:800;}
+.dist-lbl{font-size:12px;margin-top:2px;}
+.section-label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;font-weight:700;}
+
+/* ── PATRON PASSWORD FIELD IN FIRMA MODAL ── */
+.pw-field-wrap{position:relative;}
+.pw-gen-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--purple);border:none;border-radius:6px;padding:4px 9px;color:#fff;font-size:11px;font-weight:700;}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(6,13,26,.8);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px;}
+.modal-box{background:#0d1b2e;border:1px solid var(--border2);border-radius:18px;padding:28px 32px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 70px rgba(0,0,0,.8);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.modal-title{font-size:18px;font-weight:700;color:var(--text);}
+.modal-close{background:none;border:none;color:var(--muted);font-size:22px;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;}
+.form-field{margin-bottom:14px;}
+.form-label{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;}
+.form-inp,.form-sel,.form-ta{width:100%;background:#1a2f4a;border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-size:14px;outline:none;}
+.form-inp:focus,.form-sel:focus,.form-ta:focus{border-color:var(--blue);}
+.form-ta{resize:vertical;}
+.form-full{grid-column:1/-1;}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;}
+.btn-cancel{background:#1e293b;border:1px solid var(--border2);border-radius:8px;padding:9px 20px;color:var(--subtle);}
+.btn-save-f{background:var(--blue);border:none;border-radius:8px;padding:9px 22px;color:#fff;font-weight:700;}
+.btn-save-c{background:var(--green);border:none;border-radius:8px;padding:9px 22px;color:#fff;font-weight:700;}
+.btn-save-i{background:var(--purple);border:none;border-radius:8px;padding:9px 22px;color:#fff;font-weight:700;}
+.pw-hint{font-size:11px;color:#6ee7b7;margin-top:4px;background:#d1fae511;border:1px solid #065f4633;border-radius:6px;padding:6px 10px;}
+
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:#0d1b2e;border:1px solid var(--green);border-radius:10px;padding:12px 20px;color:var(--green);font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.6);transform:translateY(80px);opacity:0;transition:all .25s;pointer-events:none;}
+#toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-badge">⚖️</div>
+    <div class="login-title">P.C.L.S.</div>
+    <div class="login-org">Protecția Consumatorului Los Santos</div>
+
+    <div class="login-section-label">Inspector / Admin</div>
+    <input id="pw-admin" class="login-input" type="password" placeholder="Parolă inspector" maxlength="32" onkeydown="if(event.key==='Enter')tryAdmin()"/>
+    <button class="login-btn btn-inspector" onclick="tryAdmin()">🔐 Intră ca Inspector</button>
+    <div class="login-err" id="err-admin"></div>
+
+    <div class="login-divider">sau</div>
+
+    <div class="login-section-label">Patron Firmă</div>
+    <input id="pw-patron" class="login-input" type="password" placeholder="Parola firmei tale" maxlength="32" onkeydown="if(event.key==='Enter')tryPatron()"/>
+    <button class="login-btn btn-patron" onclick="tryPatron()">🏢 Accesează Firma Mea</button>
+    <div class="login-err" id="err-patron"></div>
+
+    <div class="login-divider">sau</div>
+    <button class="login-btn btn-public" onclick="enterPublic()">👁️ Vizualizare publică</button>
+  </div>
+</div>
+
+<!-- ══ PATRON VIEW ══ -->
+<div id="patron-screen">
+  <div class="patron-header">
+    <div class="patron-header-inner">
+      <div class="patron-logo">🏢</div>
+      <div>
+        <div class="patron-title" id="p-firma-name">—</div>
+        <div class="patron-sub">Portal Patron · P.C.L.S. Los Santos</div>
+      </div>
+      <button class="patron-logout" onclick="logout()">🚪 Ieși</button>
+    </div>
+  </div>
+  <div class="patron-main">
+    <div class="firma-hero" id="p-hero"></div>
+    <div class="patron-section-title">📋 Istoricul Controalelor</div>
+    <div id="p-controale"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app" style="display:none">
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="header-logo">⚖️</div>
+        <div>
+          <div class="header-name">P.C.L.S.</div>
+          <div class="header-org">Protecția Consumatorului Los Santos</div>
+        </div>
+        <div class="header-spacer"></div>
+        <span class="readonly-badge" id="readonly-badge" style="display:none">👁️ Vizualizare</span>
+        <button class="logout-btn" onclick="logout()">🚪 Ieși</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn af" onclick="setTab('firme')" id="tab-firme">📋 Firme</button>
+        <button class="tab-btn" onclick="setTab('ctrl')" id="tab-ctrl">🔍 Controale</button>
+        <button class="tab-btn" onclick="setTab('insp')" id="tab-insp">👮 Agenți</button>
+        <button class="tab-btn" onclick="setTab('stats')" id="tab-stats">📊 Statistici</button>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div id="view-firme">
+      <div class="toolbar">
+        <span class="toolbar-title">Firme Înregistrate</span>
+        <div class="toolbar-spacer"></div>
+        <input class="search-inp" placeholder="🔎 Caută firmă..." oninput="renderFirme(this.value)"/>
+        <button class="add-btn add-btn-f editor-only" onclick="openFirmaModal()">+ Firmă Nouă</button>
+      </div>
+      <div class="card-list" id="list-firme"></div>
+    </div>
+    <div id="view-ctrl" style="display:none">
+      <div class="toolbar">
+        <span class="toolbar-title">Registru Controale</span>
+        <div class="toolbar-spacer"></div>
+        <input class="search-inp" placeholder="🔎 Caută..." oninput="renderCtrl(this.value)"/>
+        <button class="add-btn add-btn-c editor-only" onclick="openCtrlModal()">+ Control Nou</button>
+      </div>
+      <div class="card-list" id="list-ctrl"></div>
+    </div>
+    <div id="view-insp" style="display:none">
+      <div class="toolbar">
+        <span class="toolbar-title">Agenți P.C.L.S.</span>
+        <div class="toolbar-spacer"></div>
+        <input class="search-inp" placeholder="🔎 Caută agent..." oninput="renderInsp(this.value)"/>
+        <button class="add-btn add-btn-i editor-only" onclick="openInspModal()">+ Agent Nou</button>
+      </div>
+      <div class="card-list" id="list-insp"></div>
+    </div>
+    <div id="view-stats" style="display:none">
+      <h2 style="color:#f8fafc;margin-bottom:24px">📊 Statistici P.C.L.S.</h2>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="section-label">Distribuție Statusuri Firme</div>
+      <div class="dist-grid" id="dist-firme"></div>
+      <div class="section-label" style="margin-top:8px">Distribuție Tipuri Controale</div>
+      <div class="dist-grid" id="dist-ctrl"></div>
+      <div class="editor-only">
+        <div class="section-label" style="margin-top:32px">Administrare Date (Backup)</div>
+        <div style="display:flex;gap:10px;margin-bottom:28px">
+          <button class="add-btn" style="background:var(--blue)" onclick="exportData()">📤 Exportă JSON</button>
+          <button class="add-btn" style="background:var(--purple)" onclick="document.getElementById('import-file').click()">📥 Importă JSON</button>
+          <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FIRMA -->
+<div class="modal-bg" id="modal-firma" style="display:none" onclick="if(event.target===this)closeModal('modal-firma')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="mf-title">🏢 Firmă Nouă</span>
+      <button class="modal-close" onclick="closeModal('modal-firma')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><label class="form-label">Nume Firmă</label><input class="form-inp" id="f-nume" placeholder="SC ALFA SRL"/></div>
+      <div class="form-field"><label class="form-label">Patron</label><input class="form-inp" id="f-patron" placeholder="Ion Popescu"/></div>
+      <div class="form-field"><label class="form-label">Nr. Telefon</label><input class="form-inp" id="f-tel" placeholder="0721-000000"/></div>
+      <div class="form-field"><label class="form-label">Discord ID</label><input class="form-inp" id="f-discord" placeholder="user#1234"/></div>
+      <div class="form-field"><label class="form-label">Status Firmă</label>
+        <select class="form-sel" id="f-status">
+          <option>Activă</option><option>Avertizată</option><option>Suspendată</option><option>Inactivă</option>
+        </select>
+      </div>
+      <div class="form-field"><label class="form-label">Data Ult. Control</label><input class="form-inp" id="f-data" placeholder="DD.MM.YYYY"/></div>
+      <div class="form-field"><label class="form-label">Total Amenzi (€)</label><input class="form-inp" id="f-amenzi" type="number" placeholder="0"/></div>
+      <div class="form-field"><label class="form-label">Capital Social (€)</label><input class="form-inp" id="f-capital" type="number" placeholder="0"/></div>
+      <div class="form-field form-full">
+        <label class="form-label">🔑 Parolă Patron <span style="color:var(--muted);font-weight:400;text-transform:none">(patronul o folosește la login)</span></label>
+        <div class="pw-field-wrap">
+          <input class="form-inp" id="f-pw" placeholder="ex: firma123" style="padding-right:90px"/>
+          <button class="pw-gen-btn" onclick="genPw()">⚡ Generează</button>
+        </div>
+        <div class="pw-hint" id="pw-hint" style="display:none"></div>
+      </div>
+      <div class="form-field form-full"><label class="form-label">Observații interne</label><textarea class="form-ta" id="f-obs" rows="2" placeholder="Note vizibile doar inspectorilor..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-firma')">Anulează</button>
+      <button class="btn-save-f" onclick="saveFirma()">💾 Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CTRL -->
+<div class="modal-bg" id="modal-ctrl" style="display:none" onclick="if(event.target===this)closeModal('modal-ctrl')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="mc-title">🔍 Control Nou</span>
+      <button class="modal-close" onclick="closeModal('modal-ctrl')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><label class="form-label">Firmă</label><select class="form-sel" id="c-firma"></select></div>
+      <div class="form-field"><label class="form-label">Data</label><input class="form-inp" id="c-data"/></div>
+      <div class="form-field"><label class="form-label">Inspector Responsabil</label><select class="form-sel" id="c-inspector"></select></div>
+      <div class="form-field"><label class="form-label">Tip Control</label>
+        <select class="form-sel" id="c-tip"><option>Rutinar</option><option>Inopinat</option><option>Recontrol</option></select>
+      </div>
+      <div class="form-field"><label class="form-label">Status Control</label>
+        <select class="form-sel" id="c-status"><option>În desfășurare</option><option>Finalizat</option><option>Suspendat</option></select>
+      </div>
+      <div class="form-field"><label class="form-label">Sumă Amendă (€)</label><input class="form-inp" id="c-amenda" type="number" placeholder="0"/></div>
+      <div class="form-field form-full"><label class="form-label">Abateri Constatate</label><textarea class="form-ta" id="c-abateri" rows="2"></textarea></div>
+      <div class="form-field form-full"><label class="form-label">Măsuri Dispuse</label><textarea class="form-ta" id="c-masuri" rows="2"></textarea></div>
+      <div class="form-field form-full"><label class="form-label">Observații</label><textarea class="form-ta" id="c-obs" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-ctrl')">Anulează</button>
+      <button class="btn-save-c" onclick="saveCtrl()">💾 Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INSP -->
+<div class="modal-bg" id="modal-insp" style="display:none" onclick="if(event.target===this)closeModal('modal-insp')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="mi-title">👮 Agent Nou</span>
+      <button class="modal-close" onclick="closeModal('modal-insp')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><label class="form-label">Nume Agent</label><input class="form-inp" id="i-nume" placeholder="Ion Popescu"/></div>
+      <div class="form-field"><label class="form-label">Nr. Telefon</label><input class="form-inp" id="i-tel" placeholder="0721-000000"/></div>
+      <div class="form-field"><label class="form-label">Discord ID</label><input class="form-inp" id="i-discord" placeholder="user#1234"/></div>
+      <div class="form-field"><label class="form-label">Grad P.C.L.S.</label>
+        <select class="form-sel" id="i-grad">
+          <option>Agent Stagiar</option><option>Agent</option><option>Agent Principal</option><option>Inspector Șef</option><option>Director PCLS</option>
+        </select>
+      </div>
+      <div class="form-field"><label class="form-label">Status</label>
+        <select class="form-sel" id="i-status"><option>Activ</option><option>Inactiv</option><option>Concediat</option></select>
+      </div>
+      <div class="form-field"><label class="form-label">Controale Efectuate</label><input class="form-inp" id="i-ctrl" type="number" placeholder="0"/></div>
+      <div class="form-field form-full"><label class="form-label">Total Amenzi Încasate (€)</label><input class="form-inp" id="i-amenzi" type="number" placeholder="0"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-insp')">Anulează</button>
+      <button class="btn-save-i" onclick="saveInsp()">💾 Salvează</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+// ⚠️ CONFIGURARE FIREBASE - Trebuie să înlocuiești datele de mai jos cu cele din consola ta Firebase!
+const firebaseConfig = {
+  apiKey: "AIza...", 
+  authDomain: "proiectul-tau.firebaseapp.com",
+  projectId: "proiectul-tau",
+  storageBucket: "proiectul-tau.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+};
+
+if (firebaseConfig.apiKey === "AIza...") { console.error("⚠️ Firebase nu este configurat! Datele nu se vor salva."); }
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const DOC_ID = "global_data"; // Documentul unde tinem totul
+
+const ADMIN_PASS="pcls2025"; // ← schimbă parola inspector aici
+const KEYS={firme:"pcls_firme",ctrl:"pcls_ctrl",insp:"pcls_insp"};
+let isEditor=false,firme=[],ctrls=[],insps=[],editingId=null,openCards={},currentPatronId=null;
+let firstLoad = true;
+let justSaved = false;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function dash(s){return s||"—";}
+function euro(v){return v?"€"+Number(v).toLocaleString("ro-RO"):"€0";}
+
+// Sincronizare în timp real cu Firebase Firestore
+db.collection("pcls").doc(DOC_ID).onSnapshot((doc) => {
+  const isExternalUpdate = !doc.metadata.hasPendingWrites && !firstLoad && !justSaved;
+  
+  if (doc.exists()) {
+    const data = doc.data();
+    firme = data.firme || [];
+    ctrls = data.ctrls || [];
+    insps = data.insps || [];
+    console.log("🔥 Sincronizare Firebase: Date recepționate.", {firme: firme.length, controale: ctrls.length});
+  } else {
+    console.warn("⚠️ Documentul nu există în Firestore. Se folosesc date locale.");
+    if (firme.length === 0) {
+        firme = JSON.parse(localStorage.getItem(KEYS.firme)||"[]");
+        ctrls = JSON.parse(localStorage.getItem(KEYS.ctrl)||"[]");
+        insps = JSON.parse(localStorage.getItem(KEYS.insp)||"[]");
+    }
+  }
+
+  if (isExternalUpdate) {
+    showToast("Datele au fost sincronizate!");
+    playNotificationSound();
+  }
+  
+  if (!doc.metadata.hasPendingWrites) justSaved = false;
+  
+  // Re-randare UI
+  if (document.getElementById("app").style.display === "block") {
+    const activeTab = document.querySelector(".tab-btn.af, .tab-btn.ac, .tab-btn.ai, .tab-btn.as");
+    if (activeTab) {
+      const tabId = activeTab.id.replace("tab-", "");
+      if (tabId === "firme") renderFirme();
+      else if (tabId === "ctrl") renderCtrl();
+      else if (tabId === "insp") renderInsp();
+      else if (tabId === "stats") renderStats();
+    }
+  } else if (document.getElementById("patron-screen").style.display === "block" && currentPatronId) {
+    const f = firme.find(x => x.id === currentPatronId);
+    if (f) startPatron(f);
+  }
+
+  firstLoad = false;
+}, (error) => {
+  console.error("❌ Eroare Firebase:", error);
+  showToast("Eroare de conexiune la baza de date!");
+});
+
+async function saveAll(){
+  justSaved = true;
+  try {
+    // Salvăm și local pentru viteză, dar și în Cloud pentru toți ceilalți
+    localStorage.setItem(KEYS.firme,JSON.stringify(firme));
+    localStorage.setItem(KEYS.ctrl,JSON.stringify(ctrls));
+    localStorage.setItem(KEYS.insp,JSON.stringify(insps));
+    
+    await db.collection("pcls").doc(DOC_ID).set({ firme, ctrls, insps });
+    showToast("Date salvate în Cloud!");
+  } catch (error) {
+    console.error("❌ Eroare la salvare:", error);
+    alert("Eroare Firebase: " + error.message);
+  }
+}
+
+// ── PATRON VIEW ──
+function startPatron(firma){
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("patron-screen").style.display="block";
+  document.getElementById("p-firma-name").textContent=firma.numeFirma||"Firma Mea";
+
+  const statusMap={"Activă":"b-activa","Avertizată":"b-avertizata","Suspendată":"b-suspendata","Inactivă":"b-inactiva"};
+  const amenziTotal=ctrls.filter(c=>c.firma===firma.numeFirma).reduce((s,c)=>s+(Number(c.amenda)||0),0);
+
+  document.getElementById("p-hero").innerHTML=`
+    <div class="firma-hero-name">${esc(firma.numeFirma)}</div>
+    <div class="firma-hero-meta">Patron: ${esc(firma.patron)} &nbsp;·&nbsp; 📞 ${dash(firma.telefon)}</div>
+    <div class="firma-info-grid">
+      <div class="info-tile"><div class="info-tile-label">Status Firmă</div><div class="info-tile-val"><span class="badge ${statusMap[firma.status]||''}">${firma.status||"—"}</span></div></div>
+      <div class="info-tile"><div class="info-tile-label">Total Amenzi</div><div class="info-tile-val money">${euro(amenziTotal)}</div></div>
+      <div class="info-tile"><div class="info-tile-label">Capital Social</div><div class="info-tile-val">${firma.capital?euro(firma.capital):"—"}</div></div>
+      <div class="info-tile"><div class="info-tile-label">Ultimul Control</div><div class="info-tile-val">${dash(firma.data)}</div></div>
+    </div>
+  `;
+
+  const tipMap={"Rutinar":"b-rutinar","Inopinat":"b-inopinat","Recontrol":"b-recontrol"};
+  const stMap={"În desfășurare":"b-indesf","Finalizat":"b-finalizat","Suspendat":"b-suspctr"};
+  const firmaCtrls=ctrls.filter(c=>c.firma===firma.numeFirma);
+  document.getElementById("p-controale").innerHTML=firmaCtrls.length?firmaCtrls.map((c,i)=>`
+    <div class="ctrl-card">
+      <div class="ctrl-card-top">
+        <span style="color:var(--muted);font-size:12px;font-weight:700">#${i+1}</span>
+        <span class="badge ${tipMap[c.tip]||''}">${c.tip}</span>
+        <span class="badge ${stMap[c.status]||''}">${c.status}</span>
+        <span class="card-money">${euro(c.amenda)}</span>
+        <span class="ctrl-card-data">${dash(c.data)}</span>
+      </div>
+      <div class="ctrl-card-detail">
+        <div><div class="ctrl-dl">Inspector</div><div class="ctrl-dv">${dash(c.inspector)}</div></div>
+        <div><div class="ctrl-dl">Măsuri Dispuse</div><div class="ctrl-dv">${dash(c.masuri)}</div></div>
+        <div style="grid-column:1/-1"><div class="ctrl-dl">Abateri Constatate</div><div class="ctrl-dv">${dash(c.abateri)}</div></div>
+      </div>
+    </div>`).join("")
+    :`<div class="no-ctrl">✅ Niciun control înregistrat pentru această firmă.</div>`;
+}
+
+// ── MAIN APP ──
+function startApp(editor){
+  isEditor=editor;
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("readonly-badge").style.display=editor?"none":"inline-block";
+  document.querySelectorAll(".editor-only").forEach(el=>el.style.display=editor?"":"none");
+  if(!editor){
+    document.getElementById("tab-ctrl").style.display="none";
+    document.getElementById("tab-stats").style.display="none";
+  } else {
+    document.getElementById("tab-ctrl").style.display="";
+    document.getElementById("tab-stats").style.display="";
+  }
+  setTab("firme");
+}
+
+const tabClass={firme:"af",ctrl:"ac",insp:"ai",stats:"as"};
+function setTab(id){
+  ["firme","ctrl","insp","stats"].forEach(t=>{
+    document.getElementById("view-"+t).style.display=t===id?"block":"none";
+    const tb=document.getElementById("tab-"+t);
+    if(tb)tb.className="tab-btn"+(t===id?" "+tabClass[t]:"");
+  });
+  if(id==="stats")renderStats();
+}
+
+// ── BADGES ──
+function bFirma(s){const m={"Activă":"b-activa","Avertizată":"b-avertizata","Suspendată":"b-suspendata","Inactivă":"b-inactiva"};return`<span class="badge ${m[s]||''}">${s}</span>`;}
+function bCtrl(s){const m={"În desfășurare":"b-indesf","Finalizat":"b-finalizat","Suspendat":"b-suspctr"};return`<span class="badge ${m[s]||''}">${s}</span>`;}
+function bTip(s){const m={"Rutinar":"b-rutinar","Inopinat":"b-inopinat","Recontrol":"b-recontrol"};return`<span class="badge ${m[s]||''}">${s}</span>`;}
+function bGrad(s){const m={"Agent Stagiar":"b-gstagiar","Agent":"b-ginspector","Agent Principal":"b-gprincipal","Inspector Șef":"b-gsef","Director PCLS":"b-gdirector"};return`<span class="badge ${m[s]||''}">${s}</span>`;}
+function bAng(s){const m={"Activ":"b-activ","Inactiv":"b-inactiv2","Concediat":"b-concediat"};return`<span class="badge ${m[s]||''}">${s}</span>`;}
+
+function copyText(text,btnId){
+  navigator.clipboard?.writeText(text).catch(()=>{});
+  const b=document.getElementById(btnId);
+  if(b){b.classList.add("copied");const l=b.dataset.label||"📋";b.textContent="✓ Copiat!";setTimeout(()=>{b.classList.remove("copied");b.textContent=l;},1500);}
+  showToast("Copiat!");
+}
+function toggleCard(id){
+  openCards[id]=!openCards[id];
+  const el=document.getElementById("detail-"+id),ar=document.getElementById("arrow-"+id);
+  if(el)el.style.display=openCards[id]?"grid":"none";
+  if(ar)ar.textContent=openCards[id]?"▲":"▼";
+}
+
+// ── FIRME ──
+function renderFirme(q=""){
+  const list=document.getElementById("list-firme");
+  const fil=firme.filter(f=>!q||JSON.stringify(f).toLowerCase().includes(q.toLowerCase()));
+  if(!fil.length){list.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:12px">📂</div><div>Nicio firmă înregistrată</div></div>';return;}
+  list.innerHTML=fil.map((f,i)=>`
+    <div class="card">
+      <div class="card-row" style="cursor:pointer" onclick="toggleCard('f${f.id}')">
+        <span class="card-num">#${i+1}</span>
+        <span class="card-name">${esc(f.numeFirma)||"—"}</span>
+        ${bFirma(f.status)}
+        <span class="card-meta">${esc(f.patron)}</span>
+        ${isEditor?`<div class="row-actions">
+          <button class="act-btn act-edit-f" onclick="event.stopPropagation();openFirmaModal('${f.id}')">✏️ Edit</button>
+          <button class="act-btn act-del" onclick="event.stopPropagation();delFirma('${f.id}')">🗑️</button>
+        </div>`:""}
+        <span class="card-expand" id="arrow-f${f.id}">▼</span>
+      </div>
+      <div class="card-detail" id="detail-f${f.id}" style="display:none">
+        <div><div class="detail-label">Patron</div><div class="detail-val">${dash(f.patron)}</div></div>
+        <div><div class="detail-label">Nr. Telefon</div><div class="detail-val">${dash(f.telefon)}</div></div>
+        <div><div class="detail-label">Capital Social</div><div class="detail-val">${f.capital?euro(f.capital):"—"}</div></div>
+        <div><div class="detail-label">Total Amenzi</div><div class="detail-val card-money">${euro(f.amenzi)}</div></div>
+        <div><div class="detail-label">Data Ult. Control</div><div class="detail-val">${dash(f.data)}</div></div>
+        ${isEditor?`<div>
+          <div class="detail-label">Discord ID</div>
+          <div style="color:#818cf8;font-size:14px;display:flex;align-items:center;gap:6px">${esc(f.discord)||"—"}
+            ${f.discord?`<button class="copy-btn" id="cdf${f.id}" data-label="📋" onclick="copyText('${esc(f.discord)}','cdf${f.id}')">📋</button>`:""}
+          </div>
+        </div>
+        <div>
+          <div class="detail-label">🔑 Parolă Patron</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="color:#a78bfa;font-size:14px;font-weight:700">${esc(f.pw)||"—"}</span>
+            ${f.pw?`<button class="copy-btn" id="cpw${f.id}" data-label="📋" onclick="copyText('${esc(f.pw)}','cpw${f.id}')">📋</button>`:""}
+          </div>
+        </div>`:""}
+        ${isEditor&&f.obs?`<div class="full-col"><div class="detail-label">Observații interne</div><div class="detail-val" style="color:#94a3b8">${esc(f.obs)}</div></div>`:""}
+      </div>
+    </div>`).join("");
+}
+
+function genPw(){
+  const words=["alfa","beta","gama","delta","omega","sigma","nova","zeus","ares","apollo"];
+  const w=words[Math.floor(Math.random()*words.length)];
+  const n=Math.floor(100+Math.random()*900);
+  const pw=w+n;
+  document.getElementById("f-pw").value=pw;
+  const hint=document.getElementById("pw-hint");
+  hint.textContent="🔑 Parola generată: "+pw+" — copiaz-o și trimite-o patronului!";
+  hint.style.display="block";
+}
+
+function openFirmaModal(id){
+  editingId=id||null;const f=id?firme.find(x=>x.id===id):{};
+  document.getElementById("mf-title").textContent=id?"✏️ Editează Firmă":"🏢 Firmă Nouă";
+  document.getElementById("f-nume").value=f?.numeFirma||"";
+  document.getElementById("f-patron").value=f?.patron||"";
+  document.getElementById("f-tel").value=f?.telefon||"";
+  document.getElementById("f-discord").value=f?.discord||"";
+  document.getElementById("f-status").value=f?.status||"Activă";
+  document.getElementById("f-data").value=f?.data||"";
+  document.getElementById("f-amenzi").value=f?.amenzi||"";
+  document.getElementById("f-capital").value=f?.capital||"";
+  document.getElementById("f-pw").value=f?.pw||"";
+  document.getElementById("f-obs").value=f?.obs||"";
+  document.getElementById("pw-hint").style.display="none";
+  document.getElementById("modal-firma").style.display="flex";
+}
+function saveFirma(){
+  const data={numeFirma:document.getElementById("f-nume").value,patron:document.getElementById("f-patron").value,telefon:document.getElementById("f-tel").value,discord:document.getElementById("f-discord").value,status:document.getElementById("f-status").value,data:document.getElementById("f-data").value,amenzi:document.getElementById("f-amenzi").value,capital:document.getElementById("f-capital").value,pw:document.getElementById("f-pw").value,obs:document.getElementById("f-obs").value};
+  if(editingId){firme=firme.map(x=>x.id===editingId?{...data,id:editingId}:x);}
+  else{firme.push({...data,id:uid()});}
+  saveAll();closeModal("modal-firma");renderFirme();showToast("Firmă salvată!");
+}
+function delFirma(id){if(confirm("Ștergi firma?")){firme=firme.filter(x=>x.id!==id);saveAll();renderFirme();}}
+
+// ── CONTROALE ──
+function renderCtrl(q=""){
+  const list=document.getElementById("list-ctrl");
+  const fil=ctrls.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q.toLowerCase()));
+  if(!fil.length){list.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:12px">📂</div><div>Niciun control înregistrat</div></div>';return;}
+  list.innerHTML=fil.map((c,i)=>`
+    <div class="card">
+      <div class="card-row" style="cursor:pointer" onclick="toggleCard('c${c.id}')">
+        <span class="card-num">#${i+1}</span>
+        <span class="card-name">${esc(c.firma)||"—"}</span>
+        ${bTip(c.tip)}${bCtrl(c.status)}
+        <span class="card-money">${euro(c.amenda)}</span>
+        <span class="card-meta">${dash(c.data)}</span>
+        <div class="row-actions">
+          <button class="act-btn act-edit-c" onclick="event.stopPropagation();openCtrlModal('${c.id}')">✏️ Edit</button>
+          <button class="act-btn act-del" onclick="event.stopPropagation();delCtrl('${c.id}')">🗑️</button>
+        </div>
+        <span class="card-expand" id="arrow-c${c.id}">▼</span>
+      </div>
+      <div class="card-detail" id="detail-c${c.id}" style="display:none">
+        <div><div class="detail-label">Inspector</div><div class="detail-val">${dash(c.inspector)}</div></div>
+        <div><div class="detail-label">Abateri</div><div class="detail-val">${dash(c.abateri)}</div></div>
+        <div><div class="detail-label">Măsuri Dispuse</div><div class="detail-val">${dash(c.masuri)}</div></div>
+        ${c.obs?`<div><div class="detail-label">Observații</div><div class="detail-val">${esc(c.obs)}</div></div>`:""}
+        <div class="full-col">
+          <button class="discord-report-btn" id="rpt${c.id}" data-label="📋 Copiază Raport Discord"
+            onclick="copyText(\`📋 **RAPORT CONTROL P.C.L.S. #${i+1}**\n🏢 **Firmă:** ${esc(c.firma)}\n🔍 **Tip:** ${c.tip}\n📅 **Data:** ${c.data}\n👮 **Inspector:** ${dash(c.inspector)}\n⚠️ **Abateri:** ${dash(c.abateri)}\n💰 **Amendă:** ${euro(c.amenda)}\n📌 **Măsuri:** ${dash(c.masuri)}\n🔖 **Status:** ${c.status}\`,'rpt${c.id}')">
+            📋 Copiază Raport Discord
+          </button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+function openCtrlModal(id){
+  editingId=id||null;const c=id?ctrls.find(x=>x.id===id):{};
+  document.getElementById("mc-title").textContent=id?"✏️ Editează Control":"🔍 Control Nou";
+  const fs=document.getElementById("c-firma");fs.innerHTML=firme.map(f=>`<option>${esc(f.numeFirma)}</option>`).join("")||"<option>—</option>";if(c?.firma)fs.value=c.firma;
+  const ins=document.getElementById("c-inspector");ins.innerHTML=insps.map(i=>`<option>${esc(i.nume)}</option>`).join("")||"<option>—</option>";if(c?.inspector)ins.value=c.inspector;
+  document.getElementById("c-data").value=c?.data||new Date().toLocaleDateString("ro-RO");
+  document.getElementById("c-tip").value=c?.tip||"Rutinar";
+  document.getElementById("c-status").value=c?.status||"În desfășurare";
+  document.getElementById("c-amenda").value=c?.amenda||"";
+  document.getElementById("c-abateri").value=c?.abateri||"";
+  document.getElementById("c-masuri").value=c?.masuri||"";
+  document.getElementById("c-obs").value=c?.obs||"";
+  document.getElementById("modal-ctrl").style.display="flex";
+}
+function saveCtrl(){
+  const data={firma:document.getElementById("c-firma").value,data:document.getElementById("c-data").value,inspector:document.getElementById("c-inspector").value,tip:document.getElementById("c-tip").value,status:document.getElementById("c-status").value,amenda:document.getElementById("c-amenda").value,abateri:document.getElementById("c-abateri").value,masuri:document.getElementById("c-masuri").value,obs:document.getElementById("c-obs").value};
+  if(editingId){ctrls=ctrls.map(x=>x.id===editingId?{...data,id:editingId}:x);}
+  else{ctrls.push({...data,id:uid()});}
+  saveAll();closeModal("modal-ctrl");renderCtrl();showToast("Control salvat!");
+}
+function delCtrl(id){if(confirm("Ștergi controlul?")){ctrls=ctrls.filter(x=>x.id!==id);saveAll();renderCtrl();}}
+
+// ── INSPECTORI ──
+function renderInsp(q=""){
+  const list=document.getElementById("list-insp");
+  const fil=insps.filter(i=>!q||JSON.stringify(i).toLowerCase().includes(q.toLowerCase()));
+  if(!fil.length){list.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:12px">📂</div><div>Niciun agent înregistrat</div></div>';return;}
+  list.innerHTML=fil.map((ins,i)=>`
+    <div class="card">
+      <div class="card-row" style="cursor:default">
+        <span class="card-num">#${i+1}</span>
+        <span class="card-name">${esc(ins.nume)}</span>
+        ${bGrad(ins.grad)}
+        <span class="card-meta">📞 ${dash(ins.tel)}</span>
+        ${bAng(ins.status)}
+        ${isEditor?`<div class="row-actions">
+          <button class="act-btn act-edit-i" onclick="openInspModal('${ins.id}')">✏️ Edit</button>
+          <button class="act-btn act-del" onclick="delInsp('${ins.id}')">🗑️</button>
+        </div>`:""}
+      </div>
+    </div>`).join("");
+}
+function openInspModal(id){
+  editingId=id||null;const ins=id?insps.find(x=>x.id===id):{};
+  document.getElementById("mi-title").textContent=id?"✏️ Editează Agent":"👮 Agent Nou";
+  ["i-nume","i-tel","i-discord","i-grad","i-status","i-ctrl","i-amenzi"].forEach(k=>{
+    const el=document.getElementById(k);if(el)el.value=ins?.[k.slice(2)]||"";
+  });
+  document.getElementById("i-nume").value=ins?.nume||"";
+  document.getElementById("i-tel").value=ins?.tel||"";
+  document.getElementById("i-discord").value=ins?.discord||"";
+  document.getElementById("i-grad").value=ins?.grad||"Agent";
+  document.getElementById("i-status").value=ins?.status||"Activ";
+  document.getElementById("i-ctrl").value=ins?.ctrls||"";
+  document.getElementById("i-amenzi").value=ins?.amenzi||"";
+  document.getElementById("modal-insp").style.display="flex";
+}
+function saveInsp(){
+  const data={nume:document.getElementById("i-nume").value,tel:document.getElementById("i-tel").value,discord:document.getElementById("i-discord").value,grad:document.getElementById("i-grad").value,status:document.getElementById("i-status").value,ctrls:document.getElementById("i-ctrl").value,amenzi:document.getElementById("i-amenzi").value};
+  if(editingId){insps=insps.map(x=>x.id===editingId?{...data,id:editingId}:x);}
+  else{insps.push({...data,id:uid()});}
+  saveAll();closeModal("modal-insp");renderInsp();showToast("Agent salvat!");
+}
+function delInsp(id){if(confirm("Ștergi agentul?")){insps=insps.filter(x=>x.id!==id);saveAll();renderInsp();}}
+
+// ── STATS ──
+function renderStats(){
+  const tot=ctrls.reduce((s,c)=>s+(Number(c.amenda)||0),0);
+  document.getElementById("stats-grid").innerHTML=[
+    {icon:"🏢",val:firme.length,lbl:"Total Firme",col:"var(--blue)"},
+    {icon:"🔍",val:ctrls.length,lbl:"Controale Totale",col:"var(--green)"},
+    {icon:"💰",val:"€"+tot.toLocaleString("ro-RO"),lbl:"Amenzi Totale",col:"var(--amber)"},
+    {icon:"👮",val:insps.filter(i=>i.status==="Activ").length,lbl:"Agenți Activi",col:"var(--purple)"},
+    {icon:"⚠️",val:firme.filter(f=>f.status==="Inactivă").length,lbl:"Firme Inactive",col:"var(--red)"},
+    {icon:"📅",val:ctrls.filter(c=>c.data===new Date().toLocaleDateString("ro-RO")).length,lbl:"Controale Azi",col:"var(--cyan)"},
+  ].map(s=>`<div class="stat-card" style="border-color:${s.col}22"><div class="stat-icon">${s.icon}</div><div class="stat-val" style="color:${s.col}">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join("");
+  document.getElementById("dist-firme").innerHTML=[
+    {s:"Activă",bg:"#d1fae522",c:"#6ee7b7",bc:"#065f4644"},{s:"Avertizată",bg:"#fef3c722",c:"#fcd34d",bc:"#92400e44"},
+    {s:"Suspendată",bg:"#fee2e222",c:"#fca5a5",bc:"#99121244"},{s:"Inactivă",bg:"#1e293b",c:"#64748b",bc:"#33415555"},
+  ].map(x=>`<div class="dist-card" style="background:${x.bg};border-color:${x.bc};color:${x.c}"><div class="dist-val">${firme.filter(f=>f.status===x.s).length}</div><div class="dist-lbl">${x.s}</div></div>`).join("");
+  document.getElementById("dist-ctrl").innerHTML=[
+    {s:"Rutinar",bg:"#dbeafe22",c:"#93c5fd",bc:"#1e40af44"},{s:"Inopinat",bg:"#fce7f322",c:"#f9a8d4",bc:"#9d174d44"},{s:"Recontrol",bg:"#ede9fe22",c:"#c4b5fd",bc:"#5b21b644"},
+  ].map(x=>`<div class="dist-card" style="background:${x.bg};border-color:${x.bc};color:${x.c}"><div class="dist-val">${ctrls.filter(c=>c.tip===x.s).length}</div><div class="dist-lbl">${x.s}</div></div>`).join("");
+}
+
+function exportData(){
+  const data={firme,ctrls,insps,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`pcls_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup exportat cu succes!");
+}
+function importData(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(event){
+    try{
+      const data=JSON.parse(event.target.result);
+      if(!confirm("Atenție: Importul va suprascrie TOATE datele actuale. Continui?"))return;
+      if(data.firme)firme=data.firme;if(data.ctrls)ctrls=data.ctrls;if(data.insps)insps=data.insps;
+      saveAll();renderFirme();renderCtrl();renderInsp();renderStats();
+      showToast("Date importate cu succes!");
+    }catch(err){alert("Eroare: Fișierul JSON nu este valid.");}
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+function closeModal(id){document.getElementById(id).style.display="none";}
+function showToast(msg){const t=document.getElementById("toast");t.textContent="✓ "+msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000);}
+
+// ── AUTH ──
+function tryAdmin(){
+  if(document.getElementById("pw-admin").value===ADMIN_PASS){startApp(true);}
+  else{document.getElementById("err-admin").textContent="❌ Parolă greșită.";}
+}
+function tryPatron(){
+  const pw=document.getElementById("pw-patron").value.trim();
+  if(!pw){document.getElementById("err-patron").textContent="❌ Introdu parola firmei.";return;}
+  const firma=firme.find(f=>f.pw&&f.pw===pw);
+  if(firma){currentPatronId = firma.id; startPatron(firma);}
+  else{document.getElementById("err-patron").textContent="❌ Parolă incorectă sau firma nu există.";}
+}
+function enterPublic(){startApp(false);}
+
+function logout(){
+  document.getElementById("app").style.display="none";
+  document.getElementById("patron-screen").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+  currentPatronId = null;
+  document.getElementById("pw-admin").value="";
+  document.getElementById("pw-patron").value="";
+  document.getElementById("err-admin").textContent="";
+  document.getElementById("err-patron").textContent="";
+}
+
+/**
+ * Generează un sunet scurt (beep) folosind Web Audio API
+ */
+function playNotificationSound() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscillator.type = 'sine'; // Ton curat
+    oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // Nota A5 (880Hz)
+    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); // Fade out
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.3);
+  } catch (e) {
+    console.warn("Sunetul nu a putut fi redat (posibil blocat de browser).");
+  }
+}
+</script>
+</body>
+</html>
